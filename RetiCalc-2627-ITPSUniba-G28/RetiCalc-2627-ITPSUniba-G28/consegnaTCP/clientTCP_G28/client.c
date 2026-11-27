@@ -1,6 +1,4 @@
-/*
- * Client TCP.
- */
+
 #include "rete.h"
 #include <stdlib.h>
 #include <errno.h>
@@ -8,7 +6,7 @@
 
 #define DIM_RIGA 128
 
-/* Legge una riga da tastiera. Ritorna -1 se l'input e' terminato. */
+
 static int leggi_riga(char *buf, int dim)
 {
     if (fgets(buf, dim, stdin) == NULL)
@@ -18,13 +16,13 @@ static int leggi_riga(char *buf, int dim)
         while ((c = getchar()) != '\n' && c != EOF)
             scartati = 1;
         if (scartati)
-            buf[0] = '\0'; /* riga troppo lunga: non valida */
+            buf[0] = '\0'; 
     }
     buf[strcspn(buf, "\r\n")] = '\0';
     return 0;
 }
 
-/* Estrae esattamente tre interi a 32 bit dalla riga. Ritorna 0 se valida. */
+
 static int analizza_interi(const char *riga, int32_t v[3])
 {
     const char *p = riga;
@@ -48,13 +46,13 @@ static int analizza_interi(const char *riga, int32_t v[3])
     return (*p == '\0') ? 0 : -1;
 }
 
-/* Passi 6-10. Ritorna EXIT_SUCCESS se la sessione termina regolarmente. */
+
 static int sessione(SOCKET s)
 {
     char msg[DIM_MSG];
     char riga[DIM_RIGA];
 
-    /* passo 6 */
+
     if (ricevi_stringa(s, msg, sizeof(msg)) != 0) {
         fprintf(stderr, "Connessione interrotta dal server\n");
         return EXIT_FAILURE;
@@ -66,7 +64,7 @@ static int sessione(SOCKET s)
         uint32_t rete[3];
         int i;
 
-        /* passo 7 */
+        
         printf("Inserisci tre interi n1 n2 n3: ");
         if (leggi_riga(riga, sizeof(riga)) != 0) {
             printf("\nInput terminato\n");
@@ -85,7 +83,7 @@ static int sessione(SOCKET s)
             return EXIT_FAILURE;
         }
 
-        /* passo 10 */
+        
         if (ricevi_stringa(s, msg, sizeof(msg)) != 0) {
             fprintf(stderr, "Connessione interrotta dal server\n");
             return EXIT_FAILURE;
@@ -110,9 +108,9 @@ int main(void)
     long porta;
     int esito;
 
-    setvbuf(stdout, NULL, _IONBF, 0); /* necessario nella console di Eclipse */
+    setvbuf(stdout, NULL, _IONBF, 0);
 
-    /* passo 2 */
+    
     printf("IP del server: ");
     if (leggi_riga(ip, sizeof(ip)) != 0)
         return EXIT_FAILURE;
@@ -148,7 +146,7 @@ int main(void)
     sad.sin_addr.s_addr = (uint32_t)indirizzo;
     sad.sin_port = htons((uint16_t)porta);
 
-    /* passo 3 */
+   
     if (connect(s, (struct sockaddr *)&sad, sizeof(sad)) == SOCKET_ERROR) {
         errore("connessione fallita");
         closesocket(s);
@@ -158,7 +156,7 @@ int main(void)
 
     esito = sessione(s);
 
-    /* passo 10: chiusura della connessione e terminazione */
+   
     closesocket(s);
     chiudi_rete();
     return esito;
