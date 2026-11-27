@@ -1,7 +1,4 @@
-/*
- * Server TCP iterativo.
- * Uso: server [porta]     (porta predefinita: 27015)
- */
+
 #include "rete.h"
 #include <stdlib.h>
 #include <inttypes.h>
@@ -9,10 +6,10 @@
 #define PORTA_DEFAULT 27015
 #define CODA          5
 
-/* Gestisce il protocollo con un singolo client (passi 5-10). */
+
 static void gestisci_client(SOCKET s)
 {
-    /* passo 5 */
+   
     if (invia_stringa(s, MSG_CONN) != 0) {
         errore("invio del messaggio di benvenuto fallito");
         return;
@@ -24,7 +21,7 @@ static void gestisci_client(SOCKET s)
         int64_t res;
         char risposta[DIM_MSG];
 
-        /* passo 8: i tre interi arrivano in network byte order */
+    
         if (ricevi_tutto(s, rete, (int)sizeof(rete)) != 0)
             break;
 
@@ -32,13 +29,13 @@ static void gestisci_client(SOCKET s)
         n2 = (int32_t)ntohl(rete[1]);
         n3 = (int32_t)ntohl(rete[2]);
 
-        /* calcolo a 64 bit per evitare l'overflow */
+
         res = (int64_t)n1 + n2 - n3;
 
         printf("la somma di %" PRId32 "+%" PRId32 "-%" PRId32 "=%" PRId64 "\n",
                n1, n2, n3, res);
 
-        /* passo 9 */
+        
         if (res == 100)
             strcpy(risposta, MSG_QUIT);
         else
@@ -48,7 +45,7 @@ static void gestisci_client(SOCKET s)
             break;
 
         if (res == 100) {
-            /* attende che sia il client a chiudere la connessione (passo 10) */
+            
             char c;
             while (recv(s, &c, 1, 0) > 0)
                 ;
@@ -63,7 +60,7 @@ int main(int argc, char *argv[])
     struct sockaddr_in sad;
     long porta = PORTA_DEFAULT;
 
-    setvbuf(stdout, NULL, _IONBF, 0); /* necessario nella console di Eclipse */
+    setvbuf(stdout, NULL, _IONBF, 0);
 
     if (argc > 1) {
         char *fine;
@@ -88,7 +85,7 @@ int main(int argc, char *argv[])
 
 #if !defined(_WIN32)
     {
-        /* permette di riavviare subito il server sulla stessa porta */
+        
         int si = 1;
         setsockopt(ascolto, SOL_SOCKET, SO_REUSEADDR, &si, sizeof(si));
     }
@@ -115,7 +112,7 @@ int main(int argc, char *argv[])
 
     printf("Server in ascolto sulla porta %ld\n", porta);
 
-    /* passi 1 e 11: il server resta sempre in ascolto */
+    
     for (;;) {
         struct sockaddr_in cad;
         socklen_t lung = sizeof(cad);
@@ -126,7 +123,7 @@ int main(int argc, char *argv[])
             continue;
         }
 
-        /* passo 4 */
+      
         printf("connesso con il client il cui nome IP: %s\n",
                inet_ntoa(cad.sin_addr));
 
